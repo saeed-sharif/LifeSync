@@ -70,10 +70,18 @@ fun SettingsScreen(
     var currentThemeMode by remember { mutableStateOf(AppPreferences.getThemeMode(context)) }
     var showThemeDialog by remember { mutableStateOf(false) }
 
-    val userName = AppPreferences.getUserName(context)
-    val avatarIndex = AppPreferences.getUserAvatarIndex(context)
+    LaunchedEffect(Unit) {
+        AppPreferences.getRawUserName(context)
+        AppPreferences.getUserAvatarIndex(context)
+    }
+    val rawUserName by AppPreferences.userNameState.collectAsStateWithLifecycle()
+    val avatarIndex by AppPreferences.userAvatarIndexState.collectAsStateWithLifecycle()
+    val userName = remember(rawUserName) {
+        val trimmed = rawUserName.trim()
+        if (trimmed.isBlank() || trimmed.equals("User", ignoreCase = true)) "Welcome" else trimmed
+    }
     val avatarStyle = AVATAR_PRESETS.getOrElse(avatarIndex) { AVATAR_PRESETS[0] }
-    val initial = if (userName.isNotBlank()) userName.first().uppercase() else "A"
+    val initial = if (userName.isNotBlank()) userName.first().uppercase() else "W"
 
     val taskState by taskViewModel.uiState.collectAsStateWithLifecycle()
     val routineState by routineViewModel.uiState.collectAsStateWithLifecycle()
@@ -128,18 +136,19 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         // Profile Avatar & Edit Profile Card
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .shadow(
-                    elevation = 6.dp,
-                    shape = RoundedCornerShape(24.dp),
-                    ambientColor = PrimaryPurple.copy(alpha = 0.15f),
-                    spotColor = PrimaryPurple.copy(alpha = 0.2f)
-                ),
-            shape = RoundedCornerShape(24.dp),
-            color = CardSurface
-        ) {
+        StaggeredFadeSlideIn(index = 0) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(
+                        elevation = 6.dp,
+                        shape = RoundedCornerShape(24.dp),
+                        ambientColor = PrimaryPurple.copy(alpha = 0.15f),
+                        spotColor = PrimaryPurple.copy(alpha = 0.2f)
+                    ),
+                shape = RoundedCornerShape(24.dp),
+                color = CardSurface
+            ) {
             Column(
                 modifier = Modifier.padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -208,16 +217,19 @@ fun SettingsScreen(
                 }
             }
         }
+        }
 
         Spacer(modifier = Modifier.height(24.dp))
 
         // Section: Reminders & Notifications
-        Text(
-            text = "Notifications & Reminders",
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextGray
-        )
+        StaggeredFadeSlideIn(index = 1) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Notifications & Reminders",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextGray
+                )
 
         Spacer(modifier = Modifier.height(10.dp))
 
@@ -295,16 +307,20 @@ fun SettingsScreen(
                 com.dalgeer.lifeplanner.util.PermissionUtils.openAutoStartSettings(context)
             }
         )
+            }
+        }
 
         Spacer(modifier = Modifier.height(24.dp))
 
         // Section: Preferences & Language
-        Text(
-            text = "Preferences",
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextGray
-        )
+        StaggeredFadeSlideIn(index = 2) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Preferences",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextGray
+                )
 
         Spacer(modifier = Modifier.height(10.dp))
 
@@ -329,16 +345,20 @@ fun SettingsScreen(
             iconTint = Color(0xFFFF6B00),
             onClick = { showThemeDialog = true }
         )
+            }
+        }
 
         Spacer(modifier = Modifier.height(24.dp))
 
         // Section: About App
-        Text(
-            text = "About LifeSync",
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextGray
-        )
+        StaggeredFadeSlideIn(index = 3) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "About LifeSync",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextGray
+                )
 
         Spacer(modifier = Modifier.height(10.dp))
 
@@ -399,6 +419,8 @@ fun SettingsScreen(
             icon = Icons.Outlined.Info,
             iconTint = TextGray
         )
+            }
+        }
 
         Spacer(modifier = Modifier.height(32.dp))
     }

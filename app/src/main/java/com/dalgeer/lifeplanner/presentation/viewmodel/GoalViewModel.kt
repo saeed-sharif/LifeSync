@@ -3,9 +3,7 @@ package com.dalgeer.lifeplanner.presentation.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.dalgeer.lifeplanner.data.local.AppDatabase
 import com.dalgeer.lifeplanner.data.model.GoalModel
-import com.dalgeer.lifeplanner.data.repository.RoomGoalRepository
 import com.dalgeer.lifeplanner.data.repository.GoalRepository
 import com.dalgeer.lifeplanner.presentation.uiState.UiState
 import kotlinx.coroutines.flow.*

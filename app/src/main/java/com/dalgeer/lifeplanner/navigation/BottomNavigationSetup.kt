@@ -60,7 +60,8 @@ fun BottomNavGraph(
                 HomeDashboard(
                     onNavigateToProfile = onNavigateToProfile,
                     onNavigateToTask = onNavigateToTask,
-                    onNavigateToCompletedTasks = onNavigateToCompletedTasks
+                    onNavigateToCompletedTasks = onNavigateToCompletedTasks,
+                    onSelectTab = onSelectTab
                 )
             }
             entry<BottomNavScreen.Tasks> {

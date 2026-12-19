@@ -34,9 +34,16 @@ fun NewGoalBottomSheet(
     onDismiss: () -> Unit,
     onSave: (GoalModel) -> Unit
 ) {
+    val defaultTargetDate = remember {
+        val cal = java.util.Calendar.getInstance().apply {
+            add(java.util.Calendar.DAY_OF_MONTH, 30)
+        }
+        java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.US).format(cal.time)
+    }
+
     var selectedGoalType by remember { mutableStateOf(GoalType.Personal) }
     var goalTitle by remember { mutableStateOf("") }
-    var targetDate by remember { mutableStateOf("Sep 23, 2025") }
+    var targetDate by remember { mutableStateOf(defaultTargetDate) }
     var targetMetricValue by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -50,7 +57,9 @@ fun NewGoalBottomSheet(
             confirmButton = {
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
-                        val sdf = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault())
+                        val sdf = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.US).apply {
+                            timeZone = java.util.TimeZone.getTimeZone("UTC")
+                        }
                         targetDate = sdf.format(java.util.Date(millis))
                     }
                     showCustomDatePicker = false

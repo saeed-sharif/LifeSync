@@ -28,6 +28,7 @@ import com.dalgeer.lifeplanner.ui.theme.TextGray
 import com.dalgeer.lifeplanner.util.AlarmScheduler
 import com.dalgeer.lifeplanner.util.PermissionUtils
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -77,10 +78,18 @@ fun NotificationAndAlarmPermissionHandler(
         hasNotifPermission = PermissionUtils.hasNotificationPermission(context)
         hasExactAlarmPermission = PermissionUtils.canScheduleExactAlarms(context)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotifPermission && showDialogIfMissing) {
+        val needsNotif = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotifPermission && showDialogIfMissing
+        val needsAlarm = !hasExactAlarmPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && showDialogIfMissing
+
+        if (needsNotif || needsAlarm) {
+            // Wait for Home screen entrance animation (~500ms) to finish smoothly before showing permission dialog
+            delay(650L)
+        }
+
+        if (needsNotif) {
             showNotifDisclosureDialog = true
             showAlarmDisclosureDialog = false
-        } else if (!hasExactAlarmPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && showDialogIfMissing) {
+        } else if (needsAlarm) {
             showAlarmDisclosureDialog = true
             showNotifDisclosureDialog = false
         } else {

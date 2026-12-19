@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.dalgeer.lifeplanner.data.preferences.AppPreferences
+import com.dalgeer.lifeplanner.ui.components.ReminderPermissionGate
 import com.dalgeer.lifeplanner.ui.screens.LanguageScreen
 import com.dalgeer.lifeplanner.ui.screens.HomeScreenContent
 import com.dalgeer.lifeplanner.ui.screens.OnboardingScreen
@@ -16,7 +17,7 @@ import com.dalgeer.lifeplanner.ui.screens.settings.PrivacyPolicyScreen
 import com.dalgeer.lifeplanner.ui.screens.settings.SettingsScreen
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(resumeTick: Int = 0) {
     val context = LocalContext.current
     val isCompleted = remember { AppPreferences.isOnboardingCompleted(context) }
     val initialScreen = if (isCompleted) Screen.HomeScreenContent else Screen.SplashScreen
@@ -41,7 +42,11 @@ fun AppNavigation() {
             entry<Screen.LanguageScreen> {
                 LanguageScreen(
                     onNext = {
-                        rootBackStack.add(Screen.OnboardingScreen)
+                        if (AppPreferences.isOnboardingCompleted(context)) {
+                            rootBackStack.removeLastOrNull()
+                        } else {
+                            rootBackStack.add(Screen.OnboardingScreen)
+                        }
                     }
                 )
             }
@@ -49,7 +54,9 @@ fun AppNavigation() {
             entry<Screen.OnboardingScreen> {
                 OnboardingScreen(
                     onFinish = {
-                        rootBackStack.add(Screen.ProfileSetupScreen(isEditMode = false))
+                        AppPreferences.setOnboardingCompleted(context)
+                        rootBackStack.clear()
+                        rootBackStack.add(Screen.HomeScreenContent)
                     }
                 )
             }
@@ -78,6 +85,7 @@ fun AppNavigation() {
                         rootBackStack.add(Screen.TaskDetailScreen(taskId))
                     }
                 )
+                ReminderPermissionGate(resumeTick = resumeTick)
             }
 
             entry<Screen.TaskDetailScreen> { screenKey ->

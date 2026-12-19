@@ -4,10 +4,8 @@ import android.app.Application
 import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.dalgeer.lifeplanner.data.local.AppDatabase
 import com.dalgeer.lifeplanner.data.model.TaskModel
 import com.dalgeer.lifeplanner.data.model.TaskStatus
-import com.dalgeer.lifeplanner.data.repository.RoomTaskRepository
 import com.dalgeer.lifeplanner.data.repository.TaskRepository
 import com.dalgeer.lifeplanner.presentation.uiState.UiState
 import com.dalgeer.lifeplanner.util.AlarmScheduler

@@ -3,9 +3,7 @@ package com.dalgeer.lifeplanner.presentation.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.dalgeer.lifeplanner.data.local.AppDatabase
 import com.dalgeer.lifeplanner.data.model.RoutineModel
-import com.dalgeer.lifeplanner.data.repository.RoomRoutineRepository
 import com.dalgeer.lifeplanner.data.repository.RoutineRepository
 import com.dalgeer.lifeplanner.presentation.uiState.UiState
 import com.dalgeer.lifeplanner.util.AlarmScheduler
@@ -49,6 +47,7 @@ class RoutineViewModel(
     fun deleteRoutine(routineId: String) {
         viewModelScope.launch {
             repository.deleteRoutine(routineId)
+            AlarmScheduler.cancelRoutineReminder(getApplication(), routineId)
         }
     }
 }

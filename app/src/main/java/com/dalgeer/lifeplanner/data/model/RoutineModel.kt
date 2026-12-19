@@ -1,13 +1,5 @@
 package com.dalgeer.lifeplanner.data.model
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.Nightlight
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -67,32 +59,3 @@ data class RoutineModel(
     val streak: Int = 0,
     val isCompletedToday: Boolean = false
 )
-
-fun RoutineTimeOfDay.getRoutineIcon(): ImageVector = when (this) {
-    RoutineTimeOfDay.Morning -> Icons.Outlined.WbSunny
-    RoutineTimeOfDay.Evening -> Icons.Outlined.Nightlight
-    RoutineTimeOfDay.Night -> Icons.Outlined.Bedtime
-    RoutineTimeOfDay.Custom -> Icons.Outlined.Star
-}
-
-@Composable
-fun RoutineTimeOfDay.getRoutineColor(): Color {
-    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
-    return when (this) {
-        RoutineTimeOfDay.Morning -> if (isDark) Color(0xFF162B2F) else Color(0xFFE0F2F1)
-        RoutineTimeOfDay.Evening -> if (isDark) Color(0xFF1D223B) else Color(0xFFE8EAF6)
-        RoutineTimeOfDay.Night -> if (isDark) Color(0xFF281B38) else Color(0xFFF3E5F5)
-        RoutineTimeOfDay.Custom -> if (isDark) Color(0xFF222738) else Color(0xFFECEFF1)
-    }
-}
-
-@Composable
-fun RoutineTimeOfDay.getRoutineTint(): Color {
-    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
-    return when (this) {
-        RoutineTimeOfDay.Morning -> if (isDark) Color(0xFF26A69A) else Color(0xFF00796B)
-        RoutineTimeOfDay.Evening -> if (isDark) Color(0xFF7986CB) else Color(0xFF3F51B5)
-        RoutineTimeOfDay.Night -> if (isDark) Color(0xFFAB47BC) else Color(0xFF7B1FA2)
-        RoutineTimeOfDay.Custom -> if (isDark) Color(0xFF90A4AE) else Color(0xFF455A64)
-    }
-}

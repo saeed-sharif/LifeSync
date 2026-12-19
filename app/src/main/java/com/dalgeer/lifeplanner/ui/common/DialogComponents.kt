@@ -25,16 +25,34 @@ fun CustomDatePickerDialog(
     onDateSelected: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val datePickerState = rememberDatePickerState()
+    val initialUtcMillis = remember(initialDate) {
+        val localCal = java.util.Calendar.getInstance()
+        val parsed = com.dalgeer.lifeplanner.util.AlarmScheduler.parseDateTimeToMillis(initialDate, "12:00 PM")
+        if (parsed != null) {
+            localCal.timeInMillis = parsed
+        }
+        val utcCal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(
+                localCal.get(java.util.Calendar.YEAR),
+                localCal.get(java.util.Calendar.MONTH),
+                localCal.get(java.util.Calendar.DAY_OF_MONTH)
+            )
+        }
+        utcCal.timeInMillis
+    }
+
+    val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialUtcMillis)
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
                 onClick = {
-                    datePickerState.selectedDateMillis?.let { millis ->
-                        val formatter = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault())
-                        onDateSelected(formatter.format(java.util.Date(millis)))
+                    val millis = datePickerState.selectedDateMillis ?: initialUtcMillis
+                    val formatter = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.US).apply {
+                        timeZone = java.util.TimeZone.getTimeZone("UTC")
                     }
+                    onDateSelected(formatter.format(java.util.Date(millis)))
                     onDismiss()
                 }
             ) {

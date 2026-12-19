@@ -35,14 +35,11 @@ fun NewRoutineBottomSheet(
     onDismiss: () -> Unit,
     onSave: (RoutineModel) -> Unit
 ) {
-    val currentTimeFormatted = remember {
-        java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault()).format(java.util.Date())
-    }
     var selectedPreset by remember { mutableStateOf(RoutineTimeOfDay.Morning) }
     var routineName by remember { mutableStateOf("") }
     var frequency by remember { mutableStateOf("Daily") }
     var selectedCustomDays by remember { mutableStateOf(setOf("Mon", "Wed", "Fri")) }
-    var time by remember { mutableStateOf(currentTimeFormatted) }
+    var time by remember { mutableStateOf(RoutineTimeOfDay.Morning.defaultTime) }
     var reminder by remember { mutableStateOf("On") }
     var notes by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }

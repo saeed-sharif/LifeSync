@@ -45,7 +45,10 @@ fun ProfileSetupScreen(
     isEditMode: Boolean = false
 ) {
     val context = LocalContext.current
-    var name by remember { mutableStateOf(if (isEditMode) AppPreferences.getUserName(context) else "") }
+    var name by remember {
+        val existing = AppPreferences.getRawUserName(context)
+        mutableStateOf(if (isEditMode && !existing.equals("User", ignoreCase = true)) existing else "")
+    }
     var selectedAvatarIndex by remember { mutableIntStateOf(AppPreferences.getUserAvatarIndex(context)) }
 
     val currentAvatar = AVATAR_PRESETS.getOrElse(selectedAvatarIndex) { AVATAR_PRESETS[0] }

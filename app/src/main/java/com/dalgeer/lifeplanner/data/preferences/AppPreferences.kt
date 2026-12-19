@@ -18,6 +18,12 @@ object AppPreferences {
     private val _themeModeState = MutableStateFlow("System")
     val themeModeState: StateFlow<String> = _themeModeState.asStateFlow()
 
+    private val _userNameState = MutableStateFlow("")
+    val userNameState: StateFlow<String> = _userNameState.asStateFlow()
+
+    private val _userAvatarIndexState = MutableStateFlow(0)
+    val userAvatarIndexState: StateFlow<Int> = _userAvatarIndexState.asStateFlow()
+
     fun isOnboardingCompleted(context: Context): Boolean {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         return prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false)
@@ -30,22 +36,36 @@ object AppPreferences {
 
     fun getUserName(context: Context): String {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        return prefs.getString(KEY_USER_NAME, "User") ?: "User"
+        val saved = prefs.getString(KEY_USER_NAME, "") ?: ""
+        _userNameState.value = saved
+        return saved.ifBlank { "Welcome" }
+    }
+
+    fun getRawUserName(context: Context): String {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val saved = prefs.getString(KEY_USER_NAME, "") ?: ""
+        _userNameState.value = saved
+        return saved
     }
 
     fun setUserName(context: Context, name: String) {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_USER_NAME, name.ifBlank { "User" }).apply()
+        val trimmed = name.trim()
+        prefs.edit().putString(KEY_USER_NAME, trimmed).apply()
+        _userNameState.value = trimmed
     }
 
     fun getUserAvatarIndex(context: Context): Int {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        return prefs.getInt(KEY_USER_AVATAR_INDEX, 0)
+        val idx = prefs.getInt(KEY_USER_AVATAR_INDEX, 0)
+        _userAvatarIndexState.value = idx
+        return idx
     }
 
     fun setUserAvatarIndex(context: Context, index: Int) {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         prefs.edit().putInt(KEY_USER_AVATAR_INDEX, index).apply()
+        _userAvatarIndexState.value = index
     }
 
     fun getSelectedLanguage(context: Context): String {
